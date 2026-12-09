@@ -6,7 +6,7 @@ const { calculatePoints, successRate } = require("./scoring");
 
 const QUESTION_DURATION_MS = 20 * 1000;
 // jak dlouho zůstane na obrazovkách vyhodnocení otázky, než se hra posune sama
-const REVEAL_DURATION_MS = 8 * 1000;
+const REVEAL_DURATION_MS = 3 * 1000;
 const SAVE_FILE = path.join(__dirname, "..", "gamestate.save.json");
 
 function randomPin() {

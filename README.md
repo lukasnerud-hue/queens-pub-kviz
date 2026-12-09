@@ -18,7 +18,7 @@ Hráči se připojují přes **PIN hry** (4místné číslo), který appka vygen
    - Bodování je jako v Kahoot! Classic: za správnou odpověď **667–1000 bodů** podle rychlosti, za špatnou nebo žádnou odpověď 0.
      `body = round(1000 × (2/3 + 1/3 × zbývající čas / celkový čas))` — funguje pro libovolný časový limit. Odpověď po vypršení limitu se nepřijme a odeslat jde jen jednou.
    - Vzorec je odděleně v [`server/scoring.js`](server/scoring.js), kdyby se mělo bodování někdy upravit.
-6. Vyhodnocení zůstane na obrazovkách 8 sekund (`REVEAL_DURATION_MS` ve stejném souboru) a **další otázka se spustí sama** — moderátor je v kole nemusí proklikávat. Čekání může přeskočit tlačítkem "Přeskočit čekání".
+6. Vyhodnocení zůstane na obrazovkách 3 sekundy (`REVEAL_DURATION_MS` ve stejném souboru) a **další otázka se spustí sama** — moderátor je v kole nemusí proklikávat. Čekání může přeskočit tlačítkem "Přeskočit čekání".
 7. Po vyhodnocení poslední otázky kola (kromě posledního kola) appka sama přejde do **pauzy** mezi koly — týmy zůstávají přihlášené se svým skóre a čeká se na moderátora.
 8. **Každé kolo spouští moderátor**: tlačítkem **"Spustit kolo N"** a potom "Spustit první otázku". Zbytek kola běží automaticky.
 9. Po poslední otázce posledního kola se zobrazí **finále**: podium prvních tří, kompletní pořadí a u každého týmu body, počet správných / špatných / nezodpovězených odpovědí a procentuální úspěšnost. Po každé otázce se ukazuje správná odpověď, body získané za otázku a průběžné pořadí.
