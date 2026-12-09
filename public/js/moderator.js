@@ -250,8 +250,11 @@ function render() {
     if (isLastOfRound) {
       nextLabel = s.round >= s.totalRounds ? "Zobrazit finální výsledky" : `Ukončit kolo ${s.round}`;
     }
-    const nextBtn = bigBtn(nextLabel, () => call("host:advance"));
-    wrap.appendChild(panel([p, nextBtn]));
+    const hint = document.createElement("p");
+    hint.className = "muted";
+    stopModCountdown = startRevealCountdown(s, hint);
+    const nextBtn = bigBtn(`Přeskočit čekání: ${nextLabel}`, () => call("host:advance"));
+    wrap.appendChild(panel([p, hint, nextBtn]));
 
     const h3 = document.createElement("h3");
     h3.textContent = "Body za otázku a celkové pořadí";

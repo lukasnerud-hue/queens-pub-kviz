@@ -171,6 +171,11 @@ function renderReveal() {
   });
   app.appendChild(optionsWrap);
 
+  const hint = document.createElement("div");
+  hint.className = "tag gold reveal-hint";
+  app.appendChild(hint);
+  stopTvCountdown = startRevealCountdown(latestState, hint);
+
   const div = document.createElement("div");
   div.className = "divider";
   app.appendChild(div);

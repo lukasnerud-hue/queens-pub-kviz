@@ -721,6 +721,11 @@ a {
 .tv .team-row .meta {
   font-size: 17px;
 }
+.tv .reveal-hint {
+  font-size: 20px;
+  padding: 8px 20px;
+  margin-top: 14px;
+}
 .tv .podium {
   max-width: 1100px;
   gap: 18px;

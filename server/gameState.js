@@ -4,7 +4,9 @@ const crypto = require("crypto");
 const { PACKS, getPack, packSummaries } = require("./packs");
 const { calculatePoints, successRate } = require("./scoring");
 
-const QUESTION_DURATION_MS = 30 * 1000;
+const QUESTION_DURATION_MS = 20 * 1000;
+// jak dlouho zůstane na obrazovkách vyhodnocení otázky, než se hra posune sama
+const REVEAL_DURATION_MS = 8 * 1000;
 const SAVE_FILE = path.join(__dirname, "..", "gamestate.save.json");
 
 function randomPin() {
@@ -25,6 +27,7 @@ function freshState() {
     round: 1,
     questionIndex: -1, // index within current round's question list
     questionEndsAt: null,
+    revealEndsAt: null, // kdy se po vyhodnocení otázky hra sama posune dál
     teams: {}, // teamId -> { id, name, token, score, correct, wrong, skipped, joinedAt, connected }
     answers: {}, // "round-questionIndex" -> teamId -> { choice, answeredAt, remainingMs, totalMs, correct, points }
     lastResults: null, // computed at REVEAL for the question just closed
@@ -36,7 +39,9 @@ class GameState {
     this.onChange = onChange || (() => {});
     this.state = this._load() || freshState();
     this._revealTimer = null;
+    this._advanceTimer = null;
     this._scheduleAutoRevealIfNeeded();
+    this._scheduleAutoAdvance();
   }
 
   _load() {
@@ -85,6 +90,26 @@ class GameState {
     if (this._revealTimer) {
       clearTimeout(this._revealTimer);
       this._revealTimer = null;
+    }
+  }
+
+  _clearAdvanceTimer() {
+    if (this._advanceTimer) {
+      clearTimeout(this._advanceTimer);
+      this._advanceTimer = null;
+    }
+  }
+
+  // Po vyhodnocení otázky se hra sama posune na další otázku
+  // (na konci kola do pauzy mezi koly, po posledním kole do finále).
+  _scheduleAutoAdvance() {
+    this._clearAdvanceTimer();
+    if (this.state.phase !== "REVEAL" || !this.state.revealEndsAt) return;
+    const ms = this.state.revealEndsAt - Date.now();
+    if (ms <= 0) {
+      this.advanceAfterReveal();
+    } else {
+      this._advanceTimer = setTimeout(() => this.advanceAfterReveal(), ms);
     }
   }
 
@@ -290,12 +315,16 @@ class GameState {
 
     this.state.phase = "REVEAL";
     this.state.questionEndsAt = null;
+    this.state.revealEndsAt = Date.now() + REVEAL_DURATION_MS;
     this.state.lastResults = results;
     this._emit();
+    this._scheduleAutoAdvance();
   }
 
   advanceAfterReveal() {
     if (this.state.phase !== "REVEAL") return { error: "Není co posunout." };
+    this._clearAdvanceTimer();
+    this.state.revealEndsAt = null;
     const round = this._currentRound();
     const isLastOfRound = this.state.questionIndex >= round.questions.length - 1;
 
@@ -322,6 +351,7 @@ class GameState {
   newGame() {
     this.state = freshState();
     this._clearRevealTimer();
+    this._clearAdvanceTimer();
     this._emit();
     return { ok: true };
   }
@@ -383,6 +413,8 @@ class GameState {
       totalQuestions,
       questionEndsAt: s.questionEndsAt,
       questionDurationMs: QUESTION_DURATION_MS,
+      revealEndsAt: s.phase === "REVEAL" ? s.revealEndsAt || null : null,
+      revealDurationMs: REVEAL_DURATION_MS,
       currentQuestion,
       answeredCount,
       teamCount: teams.length,

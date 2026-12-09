@@ -296,6 +296,11 @@ function renderReveal() {
   )}</strong>`;
   app.appendChild(p);
 
+  const hint = document.createElement("div");
+  hint.className = "tag gold reveal-hint";
+  app.appendChild(hint);
+  stopCountdown = startRevealCountdown(latestState, hint);
+
   const div = document.createElement("div");
   div.className = "divider";
   app.appendChild(div);

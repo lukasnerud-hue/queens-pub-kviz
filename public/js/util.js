@@ -25,6 +25,21 @@ function questionLabel(state) {
   return `Kolo ${state.round} / ${state.totalRounds} · Otázka ${state.questionIndex + 1} / ${state.totalQuestions}`;
 }
 
+function nextStepLabel(state) {
+  const isLastOfRound = state.questionIndex + 1 >= state.totalQuestions;
+  if (!isLastOfRound) return "Další otázka";
+  return state.round >= state.totalRounds ? "Výsledky hry" : "Konec kola";
+}
+
+// Odpočet do automatického posunu po vyhodnocení otázky. Vrací funkci pro zastavení.
+function startRevealCountdown(state, el) {
+  if (!state.revealEndsAt) return () => {};
+  const label = nextStepLabel(state);
+  return startCountdown(state.revealEndsAt, state.revealDurationMs, (remaining) => {
+    el.textContent = `${label} za ${Math.max(0, Math.ceil(remaining / 1000))} s`;
+  });
+}
+
 function escapeHtml(str) {
   const div = document.createElement("div");
   div.textContent = str;
