@@ -284,7 +284,7 @@ function renderReveal() {
   if (mine && mine.answered) {
     const tag = document.createElement("div");
     tag.className = "tag " + (mine.correct ? "green" : "red");
-    tag.textContent = mine.correct ? `+${mine.points} bodů` : "+0 bodů";
+    tag.textContent = `+${fmtPts(mine.points)} bodů`;
     app.appendChild(tag);
   }
 
@@ -305,10 +305,12 @@ function renderReveal() {
   scoreLine.textContent = "Celkové skóre týmu";
   app.appendChild(scoreLine);
   const score = document.createElement("h1");
-  score.textContent = myTeam() ? myTeam().score : "0";
+  score.textContent = myTeam() ? fmtPts(myTeam().score) : "0";
   app.appendChild(score);
 
-  app.appendChild(teamListEl(latestState.teams, { compact: true, highlight: myTeamId }));
+  app.appendChild(
+    teamListEl(latestState.teams, { highlight: myTeamId, gains: gainsFromState(latestState) })
+  );
 }
 
 function renderPause() {
@@ -345,30 +347,30 @@ function renderFinal() {
     h1.textContent = "Díky za hru!";
   }
   app.appendChild(h1);
-  app.appendChild(teamListEl(teams, { highlight: myTeamId }));
-}
 
-function teamListEl(teams, opts = {}) {
-  const ul = document.createElement("ul");
-  ul.className = "team-list";
-  teams.forEach((t, i) => {
-    const li = document.createElement("li");
-    li.className = "team-row" + (i < 3 ? ` rank-${i + 1}` : "") + (t.connected ? "" : " offline");
-    li.innerHTML = `
-      <div class="rank">${i + 1}</div>
-      <div class="dot"></div>
-      <div class="name">${escapeHtml(t.name)}${t.id === opts.highlight ? " (ty)" : ""}</div>
-      <div class="score">${t.score}</div>
+  const me = teams.find((t) => t.id === myTeamId);
+  if (me) {
+    const card = document.createElement("div");
+    card.className = "card final-summary";
+    card.innerHTML = `
+      <div class="eyebrow">Váš výsledek</div>
+      <div class="final-points">${fmtPts(me.score)} <span>bodů</span></div>
+      <div class="final-stats">
+        <div><strong>${me.correct}</strong><span>správně</span></div>
+        <div><strong>${me.wrong}</strong><span>špatně</span></div>
+        <div><strong>${me.skipped}</strong><span>bez odpovědi</span></div>
+        <div><strong>${me.percent} %</strong><span>úspěšnost</span></div>
+      </div>
     `;
-    ul.appendChild(li);
-  });
-  return ul;
-}
+    app.appendChild(card);
+  }
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
+  app.appendChild(podiumEl(teams));
+  const h3 = document.createElement("h3");
+  h3.textContent = "Finální pořadí";
+  h3.style.marginTop = "24px";
+  app.appendChild(h3);
+  app.appendChild(teamListEl(teams, { highlight: myTeamId, stats: true }));
 }
 
 function render() {

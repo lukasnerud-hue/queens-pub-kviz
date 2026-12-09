@@ -15,11 +15,13 @@ Hráči se připojují přes **PIN hry** (4místné číslo), který appka vygen
 3. Moderátor klikne **"Uzamknout registraci a spustit Kolo 1"** — nové týmy se už nemůžou přidat.
 4. Moderátor klikne **"Spustit první otázku"** — na všech obrazovkách se objeví otázka a spustí se 30sekundová časomíra (nastavuje se konstantou `QUESTION_DURATION_MS` v `server/gameState.js`).
 5. Týmy na telefonech vybírají A/B/C (podle otázky i D). Po vypršení času, jakmile odpoví všechny týmy, nebo když moderátor klikne "Ukončit otázku teď" se zobrazí správná odpověď a průběžné pořadí.
-   - Za správnou a nejrychlejší odpověď: **5 bodů**, druhý nejrychlejší správný tým: **3 body**, třetí: **1 bod**.
+   - Bodování je jako v Kahoot! Classic: za správnou odpověď **667–1000 bodů** podle rychlosti, za špatnou nebo žádnou odpověď 0.
+     `body = round(1000 × (2/3 + 1/3 × zbývající čas / celkový čas))` — funguje pro libovolný časový limit. Odpověď po vypršení limitu se nepřijme a odeslat jde jen jednou.
+   - Vzorec je odděleně v [`server/scoring.js`](server/scoring.js), kdyby se mělo bodování někdy upravit.
 6. Moderátor klikne **"Další otázka"** a opakuje se to pro všechny otázky kola.
 7. Po poslední otázce každého kola (kromě posledního) appka automaticky přejde do **pauzy** mezi koly — týmy zůstávají přihlášené se svým skóre.
 8. Další kolo vždy spouští moderátor tlačítkem **"Spustit kolo N"**; pak klikne na "Spustit první otázku" a hraje se stejným způsobem.
-9. Po poslední otázce posledního kola se zobrazí **finální pořadí a vítěz**.
+9. Po poslední otázce posledního kola se zobrazí **finále**: podium prvních tří, kompletní pořadí a u každého týmu body, počet správných / špatných / nezodpovězených odpovědí a procentuální úspěšnost. Po každé otázce se ukazuje správná odpověď, body získané za otázku a průběžné pořadí.
 10. Na konci večera moderátor může kliknout **"Nová hra"** — vymaže týmy a skóre, vygeneruje nový PIN pro příští kvíz.
 
 ## Témata (balíčky otázek)

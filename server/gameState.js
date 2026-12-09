@@ -2,9 +2,9 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { PACKS, getPack, packSummaries } = require("./packs");
+const { calculatePoints, successRate } = require("./scoring");
 
 const QUESTION_DURATION_MS = 30 * 1000;
-const POINTS_FOR_RANK = [5, 3, 1]; // 1st, 2nd, 3rd fastest correct team
 const SAVE_FILE = path.join(__dirname, "..", "gamestate.save.json");
 
 function randomPin() {
@@ -25,8 +25,8 @@ function freshState() {
     round: 1,
     questionIndex: -1, // index within current round's question list
     questionEndsAt: null,
-    teams: {}, // teamId -> { id, name, token, score, joinedAt, connected }
-    answers: {}, // "round-questionIndex" -> teamId -> { choice, answeredAt, correct, points }
+    teams: {}, // teamId -> { id, name, token, score, correct, wrong, skipped, joinedAt, connected }
+    answers: {}, // "round-questionIndex" -> teamId -> { choice, answeredAt, remainingMs, totalMs, correct, points }
     lastResults: null, // computed at REVEAL for the question just closed
   };
 }
@@ -122,6 +122,9 @@ class GameState {
       name,
       token,
       score: 0,
+      correct: 0,
+      wrong: 0,
+      skipped: 0,
       joinedAt: Date.now(),
       connected: true,
     };
@@ -161,9 +164,12 @@ class GameState {
     if (this.state.answers[key][teamId]) {
       return { error: "Odpověď už byla odeslána." };
     }
+    const answeredAt = Date.now();
     this.state.answers[key][teamId] = {
       choice: choiceIndex,
-      answeredAt: Date.now(),
+      answeredAt,
+      remainingMs: Math.max(0, this.state.questionEndsAt - answeredAt),
+      totalMs: QUESTION_DURATION_MS,
     };
 
     const totalTeams = Object.keys(this.state.teams).length;
@@ -235,30 +241,36 @@ class GameState {
   }
 
   _reveal() {
+    // body se připisují právě jednou — vyhodnocení otázky je možné jen z fáze QUESTION
+    if (this.state.phase !== "QUESTION") return;
     this._clearRevealTimer();
     const q = this._currentQuestion();
     if (!q) return;
     const key = this._questionKey();
     const answers = this.state.answers[key] || {};
 
-    const correctAnswers = Object.entries(answers)
+    // pořadí správných odpovědí podle času (jen pro zobrazení "nejrychlejší")
+    const correctOrder = Object.entries(answers)
       .filter(([, a]) => a.choice === q.correct)
-      .sort((a, b) => a[1].answeredAt - b[1].answeredAt);
+      .sort((a, b) => a[1].answeredAt - b[1].answeredAt)
+      .map(([teamId]) => teamId);
 
-    correctAnswers.forEach(([teamId, a], idx) => {
-      a.correct = true;
-      a.points = POINTS_FOR_RANK[idx] || 0;
-      a.rank = idx + 1;
-      if (this.state.teams[teamId]) {
-        this.state.teams[teamId].score += a.points;
+    Object.entries(this.state.teams).forEach(([teamId, team]) => {
+      const a = answers[teamId];
+      if (!a) {
+        team.skipped = (team.skipped || 0) + 1;
+        return;
       }
-    });
-
-    Object.entries(answers).forEach(([, a]) => {
-      if (a.correct === undefined) {
-        a.correct = false;
-        a.points = 0;
-      }
+      a.correct = a.choice === q.correct;
+      a.points = calculatePoints({
+        correct: a.correct,
+        remainingMs: a.remainingMs,
+        totalMs: a.totalMs,
+      });
+      a.rank = a.correct ? correctOrder.indexOf(teamId) + 1 : null;
+      team.score += a.points;
+      if (a.correct) team.correct = (team.correct || 0) + 1;
+      else team.wrong = (team.wrong || 0) + 1;
     });
 
     const results = Object.entries(this.state.teams).map(([teamId, team]) => {
@@ -345,6 +357,10 @@ class GameState {
         id: t.id,
         name: t.name,
         score: t.score,
+        correct: t.correct || 0,
+        wrong: t.wrong || 0,
+        skipped: t.skipped || 0,
+        percent: successRate(t),
         connected: t.connected,
         joinedAt: t.joinedAt,
       }))

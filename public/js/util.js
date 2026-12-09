@@ -25,6 +25,71 @@ function questionLabel(state) {
   return `Kolo ${state.round} / ${state.totalRounds} · Otázka ${state.questionIndex + 1} / ${state.totalQuestions}`;
 }
 
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function fmtPts(n) {
+  return Number(n).toLocaleString("cs-CZ");
+}
+
+// teamId -> body získané za právě vyhodnocenou otázku (jen ve fázi REVEAL)
+function gainsFromState(state) {
+  if (!state.lastResults) return null;
+  return Object.fromEntries(state.lastResults.map((r) => [r.teamId, r.points]));
+}
+
+function statsText(t) {
+  return `${t.correct} správně · ${t.wrong} špatně · ${t.skipped} bez odpovědi · ${t.percent} %`;
+}
+
+// Jeden řádek pořadí. opts: { gains, stats, highlight }
+function teamRowEl(t, i, opts = {}) {
+  const li = document.createElement("li");
+  li.className = "team-row" + (i < 3 ? ` rank-${i + 1}` : "") + (t.connected ? "" : " offline");
+  const gain = opts.gains ? opts.gains[t.id] : undefined;
+  li.innerHTML = `
+    <div class="rank">${i + 1}</div>
+    <div class="dot"></div>
+    <div class="name">
+      <span class="name-text">${escapeHtml(t.name)}${t.id === opts.highlight ? " (ty)" : ""}</span>
+      ${opts.stats ? `<span class="meta">${statsText(t)}</span>` : ""}
+    </div>
+    ${gain === undefined ? "" : `<div class="gain${gain > 0 ? "" : " zero"}">+${fmtPts(gain)}</div>`}
+    <div class="score">${fmtPts(t.score)}</div>
+  `;
+  return li;
+}
+
+function teamListEl(teams, opts = {}) {
+  const ul = document.createElement("ul");
+  ul.className = "team-list" + (opts.stats ? " with-stats" : "");
+  teams.forEach((t, i) => ul.appendChild(teamRowEl(t, i, opts)));
+  return ul;
+}
+
+// Stupně vítězů: 2. – 1. – 3. místo
+function podiumEl(teams) {
+  const wrap = document.createElement("div");
+  wrap.className = "podium";
+  [1, 0, 2].forEach((idx) => {
+    const t = teams[idx];
+    if (!t) return;
+    const card = document.createElement("div");
+    card.className = `podium-card place-${idx + 1}`;
+    card.innerHTML = `
+      <div class="podium-place">${idx + 1}.</div>
+      <div class="podium-name">${escapeHtml(t.name)}</div>
+      <div class="podium-points">${fmtPts(t.score)} b.</div>
+      <div class="podium-meta">${t.correct} správně · ${t.percent} %</div>
+    `;
+    wrap.appendChild(card);
+  });
+  return wrap;
+}
+
 function fmtClock(ms) {
   const total = Math.max(0, Math.ceil(ms / 1000));
   const m = Math.floor(total / 60);

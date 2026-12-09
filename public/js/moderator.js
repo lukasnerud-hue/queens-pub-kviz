@@ -70,7 +70,7 @@ function renderAuthScreen() {
   });
 }
 
-function teamRowsAdmin(teams, allowKick) {
+function teamRowsAdmin(teams, allowKick, opts = {}) {
   const ul = document.createElement("ul");
   ul.className = "team-list";
   if (teams.length === 0) {
@@ -81,14 +81,7 @@ function teamRowsAdmin(teams, allowKick) {
     return ul;
   }
   teams.forEach((t, i) => {
-    const li = document.createElement("li");
-    li.className = "team-row" + (i < 3 ? ` rank-${i + 1}` : "") + (t.connected ? "" : " offline");
-    li.innerHTML = `
-      <div class="rank">${i + 1}</div>
-      <div class="dot"></div>
-      <div class="name">${escapeHtml(t.name)}</div>
-      <div class="score">${t.score}</div>
-    `;
+    const li = teamRowEl(t, i, opts);
     if (allowKick) {
       const btn = document.createElement("button");
       btn.className = "kick-btn";
@@ -101,12 +94,6 @@ function teamRowsAdmin(teams, allowKick) {
     ul.appendChild(li);
   });
   return ul;
-}
-
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
 }
 
 function header() {
@@ -267,9 +254,9 @@ function render() {
     wrap.appendChild(panel([p, nextBtn]));
 
     const h3 = document.createElement("h3");
-    h3.textContent = "Celkové pořadí";
+    h3.textContent = "Body za otázku a celkové pořadí";
     wrap.appendChild(h3);
-    wrap.appendChild(teamRowsAdmin(s.teams, false));
+    wrap.appendChild(teamRowsAdmin(s.teams, false, { gains: gainsFromState(s) }));
   }
 
   if (s.phase === "PAUSE") {
@@ -290,7 +277,7 @@ function render() {
     const p = document.createElement("p");
     p.textContent = "Hra skončila. Finální pořadí:";
     wrap.appendChild(panel([p]));
-    wrap.appendChild(teamRowsAdmin(s.teams, false));
+    wrap.appendChild(teamRowsAdmin(s.teams, false, { stats: true }));
   }
 
   const footer = document.createElement("div");

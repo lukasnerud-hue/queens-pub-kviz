@@ -10,29 +10,6 @@ socket.on("state", (state) => {
   render();
 });
 
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}
-
-function teamListEl(teams) {
-  const ul = document.createElement("ul");
-  ul.className = "team-list";
-  teams.forEach((t, i) => {
-    const li = document.createElement("li");
-    li.className = "team-row" + (i < 3 ? ` rank-${i + 1}` : "") + (t.connected ? "" : " offline");
-    li.innerHTML = `
-      <div class="rank">${i + 1}</div>
-      <div class="dot"></div>
-      <div class="name">${escapeHtml(t.name)}</div>
-      <div class="score">${t.score}</div>
-    `;
-    ul.appendChild(li);
-  });
-  return ul;
-}
-
 function renderLobby() {
   app.innerHTML = "";
   app.appendChild(logoBadge());
@@ -199,9 +176,9 @@ function renderReveal() {
   app.appendChild(div);
 
   const h3 = document.createElement("h3");
-  h3.textContent = "Celkové pořadí";
+  h3.textContent = "Body za otázku a celkové pořadí";
   app.appendChild(h3);
-  app.appendChild(teamListEl(latestState.teams));
+  app.appendChild(teamListEl(latestState.teams, { gains: gainsFromState(latestState) }));
 }
 
 function renderPause() {
@@ -232,7 +209,12 @@ function renderFinal() {
   const h1 = document.createElement("h1");
   h1.textContent = teams[0] ? `Vítěz: ${teams[0].name} 🏆` : "Konec hry";
   app.appendChild(h1);
-  app.appendChild(teamListEl(teams));
+  app.appendChild(podiumEl(teams));
+  const h3 = document.createElement("h3");
+  h3.textContent = "Finální pořadí";
+  h3.style.marginTop = "28px";
+  app.appendChild(h3);
+  app.appendChild(teamListEl(teams, { stats: true }));
 }
 
 function render() {
