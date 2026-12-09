@@ -103,9 +103,11 @@ function renderRoundIntro() {
   const h1 = document.createElement("h1");
   h1.textContent = latestState.roundTitle;
   app.appendChild(h1);
-  const p = document.createElement("p");
-  p.textContent = "20 otázek. 3 minuty na každou. Připravte se!";
-  app.appendChild(p);
+  roundIntroLines(latestState).forEach((line) => {
+    const p = document.createElement("p");
+    p.textContent = line;
+    app.appendChild(p);
+  });
 }
 
 function renderQuestion() {
@@ -115,7 +117,7 @@ function renderQuestion() {
   app.innerHTML = "";
   const idx = document.createElement("div");
   idx.className = "question-index";
-  idx.textContent = `Otázka ${latestState.questionIndex + 1} / ${latestState.totalQuestions}`;
+  idx.textContent = questionLabel(latestState);
   app.appendChild(idx);
 
   const timerWrap = document.createElement("div");
@@ -135,7 +137,7 @@ function renderQuestion() {
   app.appendChild(q);
 
   const optionsWrap = document.createElement("div");
-  optionsWrap.className = "options";
+  optionsWrap.className = "options" + (latestState.currentQuestion.options.length > 3 ? " options-grid" : "");
   latestState.currentQuestion.options.forEach((opt, i) => {
     const div = document.createElement("div");
     div.className = "option-btn";
@@ -173,7 +175,7 @@ function renderReveal() {
   const correctIdx = latestState.currentQuestion.correct;
   const eyebrow = document.createElement("div");
   eyebrow.className = "eyebrow";
-  eyebrow.textContent = `Otázka ${latestState.questionIndex + 1} / ${latestState.totalQuestions} — vyhodnocení`;
+  eyebrow.textContent = `${questionLabel(latestState)} — vyhodnocení`;
   app.appendChild(eyebrow);
 
   const q = document.createElement("div");
@@ -183,7 +185,7 @@ function renderReveal() {
   app.appendChild(q);
 
   const optionsWrap = document.createElement("div");
-  optionsWrap.className = "options";
+  optionsWrap.className = "options" + (latestState.currentQuestion.options.length > 3 ? " options-grid" : "");
   latestState.currentQuestion.options.forEach((opt, i) => {
     const div = document.createElement("div");
     div.className = "option-btn" + (i === correctIdx ? " correct" : " dim");
@@ -210,11 +212,13 @@ function renderPause() {
   eyebrow.textContent = "Pauza";
   app.appendChild(eyebrow);
   const h1 = document.createElement("h1");
-  h1.textContent = "Konec kola 1";
+  h1.textContent = `Konec kola ${latestState.round}`;
   app.appendChild(h1);
-  const p = document.createElement("p");
-  p.textContent = "Doplňte si pití, kolo 2 začne za chvíli.";
-  app.appendChild(p);
+  pauseLines(latestState).forEach((line) => {
+    const p = document.createElement("p");
+    p.textContent = line;
+    app.appendChild(p);
+  });
   app.appendChild(teamListEl(latestState.teams));
 }
 

@@ -158,9 +158,11 @@ function renderRoundIntro() {
   const h1 = document.createElement("h1");
   h1.textContent = latestState.roundTitle;
   app.appendChild(h1);
-  const p = document.createElement("p");
-  p.textContent = "Připrav se, otázky za chvíli začnou.";
-  app.appendChild(p);
+  roundIntroLines(latestState).forEach((line) => {
+    const p = document.createElement("p");
+    p.textContent = line;
+    app.appendChild(p);
+  });
 }
 
 function renderQuestion() {
@@ -171,7 +173,7 @@ function renderQuestion() {
   app.innerHTML = "";
   const idx = document.createElement("div");
   idx.className = "question-index";
-  idx.textContent = `Otázka ${latestState.questionIndex + 1} / ${latestState.totalQuestions}`;
+  idx.textContent = questionLabel(latestState);
   app.appendChild(idx);
 
   const timerWrap = document.createElement("div");
@@ -266,7 +268,7 @@ function renderReveal() {
 
   const eyebrow = document.createElement("div");
   eyebrow.className = "eyebrow";
-  eyebrow.textContent = `Otázka ${latestState.questionIndex + 1} / ${latestState.totalQuestions}`;
+  eyebrow.textContent = questionLabel(latestState);
   app.appendChild(eyebrow);
 
   const h1 = document.createElement("h1");
@@ -316,11 +318,13 @@ function renderPause() {
   eyebrow.textContent = "Pauza";
   app.appendChild(eyebrow);
   const h1 = document.createElement("h1");
-  h1.textContent = "Konec kola 1";
+  h1.textContent = `Konec kola ${latestState.round}`;
   app.appendChild(h1);
-  const p = document.createElement("p");
-  p.textContent = "Doplňte energii, proberte skóre. Kolo 2 začne za chvíli.";
-  app.appendChild(p);
+  pauseLines(latestState).forEach((line) => {
+    const p = document.createElement("p");
+    p.textContent = line;
+    app.appendChild(p);
+  });
   app.appendChild(teamListEl(latestState.teams, { highlight: myTeamId }));
 }
 

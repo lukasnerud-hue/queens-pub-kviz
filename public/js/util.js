@@ -1,6 +1,28 @@
 // Sdílené pomocné funkce pro všechny obrazovky (hráč, moderátor, TV).
 
-const LETTERS = ["A", "B", "C"];
+const LETTERS = ["A", "B", "C", "D"];
+
+function roundIntroLines(state) {
+  const minutes = Math.round(state.questionDurationMs / 60000);
+  const lines = [];
+  if (state.roundSubtitle) lines.push(state.roundSubtitle);
+  lines.push(`${state.totalQuestions} otázek · max. ${minutes} min na každou`);
+  return lines;
+}
+
+function pauseLines(state) {
+  const lines = [];
+  lines.push(
+    state.nextRoundTitle
+      ? `Za chvíli začne kolo ${state.round + 1}: ${state.nextRoundTitle}`
+      : "Za chvíli pokračujeme."
+  );
+  return lines;
+}
+
+function questionLabel(state) {
+  return `Kolo ${state.round} / ${state.totalRounds} · Otázka ${state.questionIndex + 1} / ${state.totalQuestions}`;
+}
 
 function fmtClock(ms) {
   const total = Math.max(0, Math.ceil(ms / 1000));

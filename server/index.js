@@ -100,7 +100,7 @@ io.on("connection", (socket) => {
   socket.on("host:startQuestion", hostAction(() => game.startQuestion()));
   socket.on("host:forceReveal", hostAction(() => game.forceReveal()));
   socket.on("host:advance", hostAction(() => game.advanceAfterReveal()));
-  socket.on("host:startRound2", hostAction(() => game.startRound2()));
+  socket.on("host:startNextRound", hostAction(() => game.startNextRound()));
   socket.on("host:newGame", hostAction(() => game.newGame()));
   socket.on("host:kick", hostAction((teamId) => game.kickTeam(teamId)));
 

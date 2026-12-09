@@ -563,6 +563,10 @@ a {
 .tv .options {
   max-width: 1100px;
 }
+.tv .options.options-grid {
+  grid-template-columns: 1fr 1fr;
+  max-width: 1400px;
+}
 .tv .option-btn {
   font-size: 26px;
   padding: 26px 28px;

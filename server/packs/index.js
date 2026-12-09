@@ -3,8 +3,9 @@
 // ({ id, title, rounds }) a přidat ho sem do seznamu PACKS.
 
 const queensPubKviz1 = require("./queens-pub-kviz-1");
+const firemniVecirekIt = require("./firemni-vecirek-it");
 
-const PACKS = [queensPubKviz1];
+const PACKS = [queensPubKviz1, firemniVecirekIt];
 
 function getPack(id) {
   return PACKS.find((p) => p.id === id) || PACKS[0];

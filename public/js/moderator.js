@@ -226,7 +226,7 @@ function render() {
   if (s.phase === "QUESTION") {
     const idx = document.createElement("div");
     idx.className = "question-index";
-    idx.textContent = `Otázka ${s.questionIndex + 1} / ${s.totalQuestions}`;
+    idx.textContent = questionLabel(s);
     const q = document.createElement("div");
     q.className = "mod-preview-q";
     q.textContent = s.currentQuestion.text;
@@ -260,8 +260,9 @@ function render() {
     )}</strong>`;
     const isLastOfRound = s.questionIndex + 1 >= s.totalQuestions;
     let nextLabel = "Další otázka";
-    if (isLastOfRound && s.round === 1) nextLabel = "Ukončit kolo 1 a zobrazit pauzu";
-    if (isLastOfRound && s.round === 2) nextLabel = "Zobrazit finální výsledky";
+    if (isLastOfRound) {
+      nextLabel = s.round >= s.totalRounds ? "Zobrazit finální výsledky" : `Ukončit kolo ${s.round}`;
+    }
     const nextBtn = bigBtn(nextLabel, () => call("host:advance"));
     wrap.appendChild(panel([p, nextBtn]));
 
@@ -273,8 +274,11 @@ function render() {
 
   if (s.phase === "PAUSE") {
     const p = document.createElement("p");
-    p.textContent = "Konec kola 1. Týmy zůstávají přihlášené se svými body.";
-    const btn = bigBtn("Spustit Kolo 2", () => call("host:startRound2"));
+    p.textContent = `Konec kola ${s.round}. Týmy zůstávají přihlášené se svými body.`;
+    const btn = bigBtn(
+      `Spustit kolo ${s.round + 1}${s.nextRoundTitle ? `: ${s.nextRoundTitle}` : ""}`,
+      () => call("host:startNextRound")
+    );
     wrap.appendChild(panel([p, btn]));
     const h3 = document.createElement("h3");
     h3.textContent = "Průběžné pořadí";

@@ -147,7 +147,10 @@ class GameState {
 
   submitAnswer(teamId, choiceIndex) {
     if (this.state.phase !== "QUESTION") return { error: "Otázka už není aktivní." };
-    if (![0, 1, 2].includes(choiceIndex)) return { error: "Neplatná odpověď." };
+    const q = this._currentQuestion();
+    if (!q || !Number.isInteger(choiceIndex) || choiceIndex < 0 || choiceIndex >= q.options.length) {
+      return { error: "Neplatná odpověď." };
+    }
     const team = this.state.teams[teamId];
     if (!team) return { error: "Tým nenalezen." };
     if (this.state.questionEndsAt && Date.now() > this.state.questionEndsAt) {
@@ -289,20 +292,15 @@ class GameState {
       return this.startQuestion();
     }
 
-    if (this.state.round === 1) {
-      this.state.phase = "PAUSE";
-      this._emit();
-      return { ok: true };
-    }
-
-    this.state.phase = "FINAL";
+    const isLastRound = this.state.round >= this._currentPack().rounds.length;
+    this.state.phase = isLastRound ? "FINAL" : "PAUSE";
     this._emit();
     return { ok: true };
   }
 
-  startRound2() {
-    if (this.state.phase !== "PAUSE") return { error: "Teď nelze spustit kolo 2." };
-    this.state.round = 2;
+  startNextRound() {
+    if (this.state.phase !== "PAUSE") return { error: "Teď nelze spustit další kolo." };
+    this.state.round += 1;
     this.state.questionIndex = -1;
     this.state.phase = "ROUND_INTRO";
     this._emit();
@@ -362,6 +360,8 @@ class GameState {
       availablePacks: packSummaries(),
       round: s.round,
       roundTitle: round ? round.title : null,
+      roundSubtitle: round ? round.subtitle || null : null,
+      nextRoundTitle: (this._currentPack().rounds[s.round] || {}).title || null,
       totalRounds: this._currentPack().rounds.length,
       questionIndex: s.questionIndex,
       totalQuestions,

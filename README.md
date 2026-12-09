@@ -4,7 +4,7 @@ Hospodský kvíz pro Queen's Pub Brno ve stylu Kahootu. Tři obrazovky:
 
 - **`/moderator`** — ovládá moderátor (spouští otázky, uzamyká registraci, posouvá hru dál)
 - **`/tv`** — velká obrazovka na televizi (otázky, časomíra, průběžné pořadí)
-- **`/`** — otevírají hráči na svých telefonech (zadají PIN, název týmu, odpovídají A/B/C)
+- **`/`** — otevírají hráči na svých telefonech (zadají PIN, název týmu, odpovídají A/B/C, případně A–D)
 
 Hráči se připojují přes **PIN hry** (4místné číslo), který appka vygeneruje při každé nové hře a zobrazí na TV. Appka musí běžet na veřejně dostupné adrese (viz "Nasazení do cloudu" níže) — hráči totiž budou k appce přistupovat přes svá vlastní mobilní data, ne přes wifi podniku.
 
@@ -14,22 +14,24 @@ Hráči se připojují přes **PIN hry** (4místné číslo), který appka vygen
 2. Na TV (`/tv`) se zobrazí PIN hry a QR kód. Hráči se připojí, zadají název týmu.
 3. Moderátor klikne **"Uzamknout registraci a spustit Kolo 1"** — nové týmy se už nemůžou přidat.
 4. Moderátor klikne **"Spustit první otázku"** — na všech obrazovkách se objeví otázka a spustí se 3minutová časomíra.
-5. Týmy na telefonech vybírají A/B/C. Po vypršení času (nebo když moderátor klikne "Ukončit otázku teď") se zobrazí správná odpověď a průběžné pořadí.
+5. Týmy na telefonech vybírají A/B/C (podle otázky i D). Po vypršení času, jakmile odpoví všechny týmy, nebo když moderátor klikne "Ukončit otázku teď" se zobrazí správná odpověď a průběžné pořadí.
    - Za správnou a nejrychlejší odpověď: **5 bodů**, druhý nejrychlejší správný tým: **3 body**, třetí: **1 bod**.
-6. Moderátor klikne **"Další otázka"** a opakuje se to pro všech 20 otázek kola.
-7. Po 20. otázce kola 1 appka automaticky přejde do **pauzy** — týmy zůstávají přihlášené se svým skóre.
-8. Moderátor klikne **"Spustit Kolo 2"**, hraje se dalších 20 otázek stejným způsobem.
-9. Po poslední otázce kola 2 se zobrazí **finální pořadí a vítěz**.
+6. Moderátor klikne **"Další otázka"** a opakuje se to pro všechny otázky kola.
+7. Po poslední otázce každého kola (kromě posledního) appka automaticky přejde do **pauzy** mezi koly — týmy zůstávají přihlášené se svým skóre.
+8. Další kolo vždy spouští moderátor tlačítkem **"Spustit kolo N"**; pak klikne na "Spustit první otázku" a hraje se stejným způsobem.
+9. Po poslední otázce posledního kola se zobrazí **finální pořadí a vítěz**.
 10. Na konci večera moderátor může kliknout **"Nová hra"** — vymaže týmy a skóre, vygeneruje nový PIN pro příští kvíz.
 
 ## Témata (balíčky otázek)
 
-Otázky jsou organizované do **balíčků** ve složce [`server/packs/`](server/packs/) — každý balíček je jeden soubor s vlastními 2 koly po 20 otázkách. Aktuálně existuje jeden: [`queens-pub-kviz-1.js`](server/packs/queens-pub-kviz-1.js) (přepsaný z `QUEENS KVÍZ_01.pdf`).
+Otázky jsou organizované do **balíčků** ve složce [`server/packs/`](server/packs/) — každý balíček je jeden soubor s vlastními koly (libovolný počet kol i otázek, 3 nebo 4 možnosti A–D). Aktuálně existují dva:
+- [`queens-pub-kviz-1.js`](server/packs/queens-pub-kviz-1.js) — Queen's Pub Kvíz #1, 2 kola po 20 otázkách (přepsané z `QUEENS KVÍZ_01.pdf`)
+- [`firemni-vecirek-it.js`](server/packs/firemni-vecirek-it.js) — Firemní večírek IT, 5 kol po 10 otázkách se 4 možnostmi (přepsané z `kahoot_firemni_vecirek_IT.pdf`)
 
 Pokud existuje **víc než jeden** balíček, objeví se na moderátorské Lobby obrazovce (ještě před spuštěním hry) rozbalovací nabídka **"Téma kvízu"**, kde si moderátor vybere, s jakým tématem se bude hrát. Dokud existuje jen jeden balíček, appka ho použije automaticky a výběr se nezobrazuje.
 
 Přidání nového tématu:
-1. Vytvoř nový soubor v `server/packs/` (např. `vanocni-special.js`) se stejnou strukturou jako `queens-pub-kviz-1.js`: `module.exports = { id, title, rounds: [{ title, questions: [{ text, options: [A,B,C], correct: 0|1|2 }, ...] }, ...] }`
+1. Vytvoř nový soubor v `server/packs/` (např. `vanocni-special.js`) se stejnou strukturou jako `queens-pub-kviz-1.js`: `module.exports = { id, title, rounds: [{ title, subtitle (volitelný), questions: [{ text, options: [A,B,C(,D)], correct: 0|1|2|3 }, ...] }, ...] }`
 2. Přidej ho do seznamu v [`server/packs/index.js`](server/packs/index.js)
 
 Otázky nemusíš psát sám — stačí mi poslat PDF nebo text nových otázek a já balíček připravím a nasadím.
