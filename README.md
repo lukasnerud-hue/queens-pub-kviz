@@ -13,7 +13,7 @@ Hráči se připojují přes **PIN hry** (4místné číslo), který appka vygen
 1. Moderátor otevře `/moderator`, přihlásí se moderátorským klíčem.
 2. Na TV (`/tv`) se zobrazí PIN hry a QR kód. Hráči se připojí, zadají název týmu.
 3. Moderátor klikne **"Uzamknout registraci a spustit Kolo 1"** — nové týmy se už nemůžou přidat.
-4. Moderátor klikne **"Spustit první otázku"** — na všech obrazovkách se objeví otázka a spustí se 3minutová časomíra.
+4. Moderátor klikne **"Spustit první otázku"** — na všech obrazovkách se objeví otázka a spustí se 30sekundová časomíra (nastavuje se konstantou `QUESTION_DURATION_MS` v `server/gameState.js`).
 5. Týmy na telefonech vybírají A/B/C (podle otázky i D). Po vypršení času, jakmile odpoví všechny týmy, nebo když moderátor klikne "Ukončit otázku teď" se zobrazí správná odpověď a průběžné pořadí.
    - Za správnou a nejrychlejší odpověď: **5 bodů**, druhý nejrychlejší správný tým: **3 body**, třetí: **1 bod**.
 6. Moderátor klikne **"Další otázka"** a opakuje se to pro všechny otázky kola.

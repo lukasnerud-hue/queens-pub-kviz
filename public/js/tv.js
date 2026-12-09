@@ -127,7 +127,7 @@ function renderQuestion() {
       <circle class="timer-ring-bg" cx="60" cy="60" r="52"></circle>
       <circle class="timer-ring-fg" id="ring-fg" cx="60" cy="60" r="52"></circle>
     </svg>
-    <div class="timer-label" id="timer-label">3:00</div>
+    <div class="timer-label" id="timer-label">${fmtClock(latestState.questionDurationMs)}</div>
   `;
   app.appendChild(timerWrap);
 

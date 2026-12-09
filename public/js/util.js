@@ -3,10 +3,11 @@
 const LETTERS = ["A", "B", "C", "D"];
 
 function roundIntroLines(state) {
-  const minutes = Math.round(state.questionDurationMs / 60000);
+  const seconds = Math.round(state.questionDurationMs / 1000);
+  const limit = seconds % 60 === 0 ? `${seconds / 60} min` : `${seconds} s`;
   const lines = [];
   if (state.roundSubtitle) lines.push(state.roundSubtitle);
-  lines.push(`${state.totalQuestions} otázek · max. ${minutes} min na každou`);
+  lines.push(`${state.totalQuestions} otázek · ${limit} na každou`);
   return lines;
 }
 

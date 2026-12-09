@@ -3,7 +3,7 @@ const path = require("path");
 const crypto = require("crypto");
 const { PACKS, getPack, packSummaries } = require("./packs");
 
-const QUESTION_DURATION_MS = 3 * 60 * 1000;
+const QUESTION_DURATION_MS = 30 * 1000;
 const POINTS_FOR_RANK = [5, 3, 1]; // 1st, 2nd, 3rd fastest correct team
 const SAVE_FILE = path.join(__dirname, "..", "gamestate.save.json");
 
